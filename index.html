@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Euro Clicker: Inflation Madness</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b1f3a">
+  <link rel="icon" href="assets/icon-192.png">
+  <style>
+    :root{
+      --bg:#0b1f3a;
+      --fg:#e9f1ff;
+      --accent:#2fd0ff;
+      --muted:#8fb2d9;
+      --card:#102a52;
+      --ok:#30e08a;
+      --warn:#ffd44d;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--fg); background: radial-gradient(1200px 800px at 70% -10%, #13386f, var(--bg));
+      min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:16px;
+    }
+    .app{width:min(720px, 100%);}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.08); border-radius:18px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+    h1{margin:0 0 6px 0; font-weight:800; letter-spacing:.2px;}
+    .subtitle{color:var(--muted); margin-bottom:16px;}
+    .stats{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;}
+    .stat{background:var(--card); border-radius:14px; padding:12px; display:flex; align-items:center; justify-content:space-between;}
+    .stat b{font-size:1.2rem}
+    .big-btn{
+      width:100%; aspect-ratio:1.6/1; border:0; border-radius:24px; cursor:pointer;
+      background: radial-gradient(800px 400px at 50% -20%, #1c4aa0, #0f2a59);
+      color:var(--fg); font-weight:800; font-size: clamp(22px, 6vw, 34px);
+      box-shadow:0 12px 0 #0b1f3a, 0 18px 40px rgba(0,0,0,0.5);
+      transition: transform .06s ease, box-shadow .06s ease;
+      position:relative; overflow:hidden;
+    }
+    .big-btn:active{ transform: translateY(4px); box-shadow:0 8px 0 #0b1f3a, 0 12px 24px rgba(0,0,0,0.5); }
+    .euro{position:absolute; inset:auto 0 -12px 0; text-align:center; font-size:clamp(40px, 10vw, 80px); opacity:.2}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
+    .btn{border:1px solid rgba(255,255,255,.15); background:var(--card); color:var(--fg); padding:12px 14px; border-radius:12px; cursor:pointer; font-weight:700;}
+    .btn:disabled{opacity:.5}
+    .shop{margin-top:16px; display:grid; gap:10px;}
+    .shop-item{display:flex; align-items:center; justify-content:space-between; background:var(--card); border-radius:12px; padding:10px;}
+    .tiny{color:var(--muted); font-size:.9rem}
+    .toast{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:rgba(0,0,0,.7); color:#fff; padding:10px 14px; border-radius:12px; display:none}
+    .lang{position:fixed; top:10px; right:10px; display:flex; gap:6px}
+    .pill{background:rgba(255,255,255,.08); color:var(--fg); border:1px solid rgba(255,255,255,.1); border-radius:999px; padding:6px 10px; font-weight:600; cursor:pointer}
+    .pill.active{background:var(--accent); color:#001329; border-color:transparent}
+    .badge{background:var(--warn); color:#001329; padding:3px 8px; border-radius:999px; font-size:.8rem; font-weight:800}
+  </style>
+</head>
+<body>
+  <div class="lang">
+    <button class="pill" data-lang="en">EN</button>
+    <button class="pill" data-lang="lt">LT</button>
+    <button class="pill" data-lang="pl">PL</button>
+  </div>
+  <div class="app card">
+    <h1 id="t-title">Euro Clicker: Inflation Madness</h1>
+    <div class="subtitle" id="t-sub">Tap to mint euros, survive the price spikes, conquer Europe.</div>
+
+    <div class="stats">
+      <div class="stat"><span id="t-balance">Balance</span><b id="balance">€0</b></div>
+      <div class="stat"><span id="t-rate">Rate</span><b><span id="perTap">+1</span> /tap · <span id="perSec">0</span> /sec</b></div>
+    </div>
+
+    <button id="tap" class="big-btn">
+      <div id="t-tap">TAP TO MINT</div>
+      <div class="euro">€</div>
+    </button>
+
+    <div class="row">
+      <button class="btn" id="boost" title="Watch ad for 2x income for 30s"><span id="t-boost">Free x2 for 30s</span> <span class="badge">AD</span></button>
+      <button class="btn" id="share"><span id="t-share">Share score</span></button>
+    </div>
+
+    <div class="shop">
+      <div class="shop-item">
+        <div>
+          <b id="t-pt">Per Tap Upgrade</b>
+          <div class="tiny" id="t-pt-desc">Make each tap worth more.</div>
+        </div>
+        <div>
+          <b id="pt-cost">€10</b>
+          <button class="btn" id="pt-buy" data-cost="10" data-inc="1">Buy</button>
+        </div>
+      </div>
+      <div class="shop-item">
+        <div>
+          <b id="t-ps">Passive Income</b>
+          <div class="tiny" id="t-ps-desc">Earn euros per second.</div>
+        </div>
+        <div>
+          <b id="ps-cost">€25</b>
+          <button class="btn" id="ps-buy" data-cost="25" data-inc="1">Buy</button>
+        </div>
+      </div>
+      <div class="shop-item">
+        <div>
+          <b id="t-italy">Italy: Pizza Multiplier</b>
+          <div class="tiny" id="t-italy-desc">Unlock Italy for +20% all income.</div>
+        </div>
+        <div>
+          <b id="it-cost">€200</b>
+          <button class="btn" id="it-buy" data-cost="200" data-mul="1.2">Buy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <script>
+  const $ = (s)=>document.querySelector(s);
+  const fmt = (n)=>'€'+Math.floor(n).toLocaleString();
+
+  // Localization
+  const L = {
+    en: {
+      title:"Euro Clicker: Inflation Madness",
+      sub:"Tap to mint euros, survive the price spikes, conquer Europe.",
+      balance:"Balance",
+      rate:"Rate",
+      tap:"TAP TO MINT",
+      boost:"Free x2 for 30s",
+      share:"Share score",
+      pt:"Per Tap Upgrade", ptDesc:"Make each tap worth more.",
+      ps:"Passive Income", psDesc:"Earn euros per second.",
+      it:"Italy: Pizza Multiplier", itDesc:"Unlock Italy for +20% all income.",
+    },
+    lt: {
+      title:"Euro Clicker: Infliacijos beprotybė",
+      sub:"Spausk ir kaldink eurus, išgyvenk kainų šuolius, užkariauk Europą.",
+      balance:"Balansas",
+      rate:"Tempas",
+      tap:"SPAUSK",
+      boost:"Nemokamas x2 30 s",
+      share:"Pasidalinti rezultatu",
+      pt:"Per paspaudimą", ptDesc:"Kiekvienas paspaudimas vertingesnis.",
+      ps:"Pasyvios pajamos", psDesc:"Eurai kas sekundę.",
+      it:"Italija: Picos daugiklis", itDesc:"Atrakink Italiją, +20% visoms pajamoms."
+    },
+    pl: {
+      title:"Euro Clicker: Szaleństwo inflacji",
+      sub:"Klikaj i kuń euro, przetrwaj skoki cen i podbij Europę.",
+      balance:"Saldo",
+      rate:"Tempo",
+      tap:"KLIKNIJ",
+      boost:"Darmowe x2 przez 30 s",
+      share:"Udostępnij wynik",
+      pt:"Na klik", ptDesc:"Każdy klik daje więcej.",
+      ps:"Pasywny dochód", psDesc:"Euro na sekundę.",
+      it:"Włochy: mnożnik pizzy", itDesc:"Odblokuj Włochy, +20% dochodu."
+    }
+  };
+  let lang = localStorage.getItem("lang") || "lt";
+  function applyLang(k){
+    lang = k; localStorage.setItem("lang", k);
+    const t=L[k];
+    $("#t-title").textContent=t.title;
+    $("#t-sub").textContent=t.sub;
+    $("#t-balance").textContent=t.balance;
+    $("#t-rate").textContent=t.rate;
+    $("#t-tap").textContent=t.tap;
+    $("#t-boost").textContent=t.boost;
+    $("#t-share").textContent=t.share;
+    $("#t-pt").textContent=t.pt;
+    $("#t-pt-desc").textContent=t.ptDesc;
+    $("#t-ps").textContent=t.ps;
+    $("#t-ps-desc").textContent=t.psDesc;
+    $("#t-italy").textContent=t.it;
+    $("#t-italy-desc").textContent=t.itDesc;
+    document.querySelectorAll('.pill').forEach(b=>b.classList.toggle('active', b.dataset.lang===k));
+  }
+  document.querySelectorAll('.pill').forEach(b=>b.addEventListener('click', ()=>applyLang(b.dataset.lang)));
+  applyLang(lang);
+
+  // State
+  let balance=0, perTap=1, perSec=0, multi=1, adBoost=1, boostUntil=0, last=Date.now();
+  const save = ()=>{
+    localStorage.setItem("ec_state", JSON.stringify({balance, perTap, perSec, multi, boostUntil, lang}));
+    toast("✔ Išsaugota");
+  };
+  const load = ()=>{
+    try{
+      const s = JSON.parse(localStorage.getItem("ec_state")||"{}");
+      balance=s.balance||0; perTap=s.perTap||1; perSec=s.perSec||0; multi=s.multi||1;
+      boostUntil=s.boostUntil||0;
+    }catch(e){}
+  };
+  load();
+
+  function tick(){
+    const now=Date.now();
+    const dt=(now-last)/1000; last=now;
+    if (now < boostUntil) adBoost = 2; else adBoost = 1;
+    balance += perSec * multi * adBoost * dt;
+    render();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  function render(){
+    $("#balance").textContent = fmt(balance);
+    $("#perTap").textContent = "+"+Math.round(perTap*multi*adBoost);
+    $("#perSec").textContent = Math.round(perSec*multi*adBoost);
+  }
+
+  $("#tap").addEventListener("click", ()=>{
+    balance += perTap * multi * adBoost;
+    // burst
+    const s=document.createElement("span");
+    s.textContent="+€";
+    s.style.position="absolute"; s.style.left=(10+Math.random()*80)+"%"; s.style.top="40%";
+    s.style.opacity="1"; s.style.fontWeight="800";
+    $("#tap").appendChild(s);
+    setTimeout(()=>{s.style.transition="all .6s ease"; s.style.transform="translateY(-60px)"; s.style.opacity="0";}, 0);
+    setTimeout(()=>s.remove(), 700);
+    render();
+  });
+
+  function buy(costFn, applyFn, costNode){
+    const c = costFn();
+    if (balance < c) { toast("Not enough €"); return; }
+    balance -= c; applyFn(); render();
+    costNode.textContent = fmt(costFn());
+    save();
+  }
+
+  // Simple geometric cost growth
+  let ptLevel=0, psLevel=0, itBought=false;
+  const ptCost=()=>10*Math.pow(1.15, ptLevel);
+  const psCost=()=>25*Math.pow(1.18, psLevel);
+  $("#pt-cost").textContent=fmt(ptCost());
+  $("#ps-cost").textContent=fmt(psCost());
+  $("#it-cost").textContent=fmt(200);
+
+  $("#pt-buy").addEventListener("click", ()=>buy(ptCost, ()=>{ptLevel++; perTap+=1;}, $("#pt-cost")));
+  $("#ps-buy").addEventListener("click", ()=>buy(psCost, ()=>{psLevel++; perSec+=1;}, $("#ps-cost")));
+  $("#it-buy").addEventListener("click", ()=>{
+    if (itBought) { toast("Already owned"); return; }
+    const c=200; if (balance<c) { toast("Not enough €"); return; }
+    balance-=c; itBought=true; multi*=1.2; render(); $("#it-buy").disabled=true; save();
+    confetti();
+  });
+
+  // Fake rewarded boost
+  $("#boost").addEventListener("click", ()=>{
+    boostUntil = Date.now() + 30000;
+    toast("x2 income activated");
+  });
+
+  $("#share").addEventListener("click", async ()=>{
+    const text = `My riches in Euro Clicker: ${fmt(balance)}. Can you beat me?`;
+    if (navigator.share){
+      try{ await navigator.share({title:"Euro Clicker", text, url: location.href}); }catch(e){}
+    }else{
+      navigator.clipboard.writeText(text); toast("Copied to clipboard");
+    }
+  });
+
+  function toast(msg){
+    const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(window._td);
+    window._td=setTimeout(()=>t.style.display="none", 1600);
+  }
+
+  // Minimal confetti
+  function confetti(){
+    for(let i=0;i<25;i++){
+      const d=document.createElement("div");
+      d.style.position="fixed";
+      d.style.left=(Math.random()*100)+"%";
+      d.style.top="-10px";
+      d.style.width="8px"; d.style.height="12px";
+      d.style.background = ["#2fd0ff","#ffd44d","#30e08a","#e9f1ff"][Math.floor(Math.random()*4)];
+      d.style.opacity=".9"; d.style.transform=`rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(d);
+      const dur = 1200+Math.random()*800;
+      d.animate([{transform:d.style.transform, top:"-10px"}, {transform:"rotate(720deg)", top:"110%"}], {duration:dur, easing:"cubic-bezier(.2,.7,.2,1)"}).onfinish=()=>d.remove();
+    }
+  }
+
+  // PWA
+  if ("serviceWorker" in navigator){
+    window.addEventListener("load", ()=>navigator.serviceWorker.register("./sw.js"));
+  }
+  </script>
+</body>
+</html>
